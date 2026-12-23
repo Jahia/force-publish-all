@@ -2,13 +2,14 @@ import React, {useEffect, useRef} from 'react';
 import PropTypes from 'prop-types';
 import {Button, Modal, ModalBody, ModalFooter, ModalHeader} from '@jahia/moonstone';
 import {useTranslation} from 'react-i18next';
+import {I18N_NAMESPACE} from '../i18n';
 
 const TITLE_ID = 'force-publish-all-title';
 const DESC_ID = 'force-publish-all-description';
 const PATH_ID = 'force-publish-all-path';
 
 const ForcePublishAll = ({onClose, onConfirm, onExit, isOpen, path, isLoading = false, status = null}) => {
-    const {t} = useTranslation('force-publish-all');
+    const {t} = useTranslation(I18N_NAMESPACE);
 
     // Capture the element that had focus when the dialog opened so we can
     // restore focus to it once the dialog is dismissed (WCAG 2.2 focus management).
