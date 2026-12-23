@@ -2,66 +2,71 @@ import React from 'react';
 import {render, fireEvent} from '@testing-library/react';
 import {ForcePublishAllActionComponent} from './ForcePublishAllComponent';
 import ForcePublishAll from './ForcePublishAll';
-import {useMutation} from '@apollo/react-hooks';
+import {useMutation} from '@apollo/client';
 import {ComponentRendererContext} from '@jahia/ui-extender';
+import {vi} from 'vitest';
 
 // --- Mocks -----------------------------------------------------------------
 
-jest.mock('@apollo/react-hooks', () => ({
-    useMutation: jest.fn(),
-    useApolloClient: jest.fn(() => ({
-        cache: {flushNodeEntryByPath: jest.fn()}
+vi.mock('@apollo/client', () => ({
+    useMutation: vi.fn(),
+    useApolloClient: vi.fn(() => ({
+        cache: {flushNodeEntryByPath: vi.fn()}
     }))
 }));
 
-jest.mock('@jahia/data-helper', () => ({
-    useNodeChecks: jest.fn(() => ({
+vi.mock('@jahia/data-helper', () => ({
+    useNodeChecks: vi.fn(() => ({
         loading: false,
         checksResult: true,
         node: {path: '/sites/digitall/home'}
     }))
 }));
 
-jest.mock('@jahia/ui-extender', () => {
-    const React2 = require('react');
+vi.mock('@jahia/ui-extender', async () => {
+    const {default: React2} = await import('react');
     return {
         ComponentRendererContext: React2.createContext({}),
         registry: {
-            get: jest.fn(),
-            find: jest.fn(() => [])
+            get: vi.fn(),
+            find: vi.fn(() => [])
         }
     };
 });
 
-jest.mock('react-i18next', () => ({
+vi.mock('react-i18next', () => ({
     useTranslation: () => ({t: key => key})
 }));
 
-// Lightweight moonstone Button mock that forwards label + handlers.
-jest.mock('@jahia/moonstone', () => ({
-    Button: ({label, onClick, disabled, ...props}) => {
-        const React3 = require('react');
-        return React3.createElement(
+// Lightweight moonstone mocks: Button forwards label + handlers, Modal renders its children while open.
+vi.mock('@jahia/moonstone', async () => {
+    const {default: React3} = await import('react');
+    return {
+        Button: ({label, onClick, disabled, ...props}) => React3.createElement(
             'button',
             {onClick, disabled, 'data-label': label, ...props},
             label
-        );
-    },
-    CloudUpload: () => null
-}));
+        ),
+        CloudUpload: () => null,
+        Modal: ({isOpen, onOpenChange, children, ...props}) => (isOpen ? React3.createElement('div', props, children) : null),
+        ModalHeader: ({title, ...props}) => React3.createElement('header', props, title),
+        ModalBody: ({children}) => React3.createElement('div', null, children),
+        ModalFooter: ({children}) => React3.createElement('footer', null, children)
+    };
+});
 
 // --- Helpers ---------------------------------------------------------------
 
 const buildRenderer = () => {
     const props = {};
     return {
-        render: jest.fn((id, Component, p) => {
+        render: vi.fn((id, Component, p) => {
             Object.assign(props, p);
         }),
-        setProperties: jest.fn((id, patch) => {
+        setProperties: vi.fn((id, patch) => {
             Object.assign(props, patch);
         }),
-        destroy: jest.fn(),
+        destroy: vi.fn(),
         getProps: () => props
     };
 };
@@ -98,12 +103,12 @@ const renderDialog = renderer => {
 };
 
 beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
 });
 
 describe('ForcePublishAllActionComponent', () => {
     it('triggers the mutation when Force Publish (confirm) is clicked', () => {
-        const mutation = jest.fn(() => Promise.resolve({data: {}}));
+        const mutation = vi.fn(() => Promise.resolve({data: {}}));
         useMutation.mockReturnValue([mutation, {loading: false}]);
         const renderer = buildRenderer();
 
@@ -117,7 +122,7 @@ describe('ForcePublishAllActionComponent', () => {
     });
 
     it('does NOT trigger the mutation when Cancel is clicked', () => {
-        const mutation = jest.fn(() => Promise.resolve({data: {}}));
+        const mutation = vi.fn(() => Promise.resolve({data: {}}));
         useMutation.mockReturnValue([mutation, {loading: false}]);
         const renderer = buildRenderer();
 
@@ -132,7 +137,7 @@ describe('ForcePublishAllActionComponent', () => {
     });
 
     it('does NOT trigger the mutation when the dialog requests close (Escape/backdrop)', () => {
-        const mutation = jest.fn(() => Promise.resolve({data: {}}));
+        const mutation = vi.fn(() => Promise.resolve({data: {}}));
         useMutation.mockReturnValue([mutation, {loading: false}]);
         const renderer = buildRenderer();
 
@@ -144,7 +149,7 @@ describe('ForcePublishAllActionComponent', () => {
     });
 
     it('shows error and does not report success when the mutation returns errors', async () => {
-        const mutation = jest.fn(() => Promise.resolve({errors: [{message: 'boom'}]}));
+        const mutation = vi.fn(() => Promise.resolve({errors: [{message: 'boom'}]}));
         useMutation.mockReturnValue([mutation, {loading: false}]);
         const renderer = buildRenderer();
 
@@ -161,7 +166,7 @@ describe('ForcePublishAllActionComponent', () => {
     });
 
     it('shows error and does not report success when the mutation rejects', async () => {
-        const mutation = jest.fn(() => Promise.reject(new Error('network')));
+        const mutation = vi.fn(() => Promise.reject(new Error('network')));
         useMutation.mockReturnValue([mutation, {loading: false}]);
         const renderer = buildRenderer();
 
@@ -176,7 +181,7 @@ describe('ForcePublishAllActionComponent', () => {
     });
 
     it('reports success after a successful mutation', async () => {
-        const mutation = jest.fn(() => Promise.resolve({data: {jcr: {mutateNode: {forcePublish: true}}}}));
+        const mutation = vi.fn(() => Promise.resolve({data: {jcr: {mutateNode: {forcePublish: true}}}}));
         useMutation.mockReturnValue([mutation, {loading: false}]);
         const renderer = buildRenderer();
 

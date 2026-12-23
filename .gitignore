@@ -17,10 +17,13 @@ node
 /src/main/resources/javascript/apps/
 coverage
 
-# Yarn Berry (build uses Yarn classic via frontend-maven-plugin)
-.yarn/
-.yarnrc.yml
+# Yarn 4 (the Yarn classic of frontend-maven-plugin delegates to .yarn/releases through .yarnrc.yml)
+.yarn/*
+!.yarn/releases
 .pnp.*
 
 # Jahia DX Studio
 repository.xml.generated
+
+# Vite / Module Federation temporary files
+.__*
