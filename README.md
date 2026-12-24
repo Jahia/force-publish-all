@@ -20,8 +20,8 @@ by first deleting everything in the live workspace and then republishing the ent
 ## Prerequisites
 
 - Java 11
-- Node.js v20.18.1
-- Yarn v1.22.22
+- Node.js v22.12 or later
+- Yarn 4 (pinned in `.yarnrc.yml`; any global Yarn delegates to it)
 - Maven 3.6.3 or higher
 
 ## Building the Project

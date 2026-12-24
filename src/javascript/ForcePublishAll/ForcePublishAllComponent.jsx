@@ -4,7 +4,7 @@ import {ComponentRendererContext, registry} from '@jahia/ui-extender';
 import {useNodeChecks} from '@jahia/data-helper';
 import PropTypes from 'prop-types';
 import {ForcePublishAllMutation} from './forcePublishAll.gql-mutation';
-import {useApolloClient, useMutation} from '@apollo/react-hooks';
+import {useApolloClient, useMutation} from '@apollo/client';
 
 const triggerRefetch = (name, queryParams) => {
     const refetch = registry.get('refetcher', name);
