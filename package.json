@@ -80,6 +80,7 @@
     "source-map-js": "^1.2.2",
     "string-width": "^4.2.3",
     "strip-ansi": "^6.0.1",
-    "node-gyp": "^12.4.0"
+    "node-gyp": "^12.4.0",
+    "@typescript-eslint/typescript-estree/minimatch": "^11.0.5"
   }
 }
